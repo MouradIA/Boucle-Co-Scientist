@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Architecture Co-Scientifique — Flux Interactifs</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f6f8;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .canvas-box {
+      background: #ffffff;
+      border: 1px solid #d8dde6;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+    .info-panel {
+      width: 340px;
+      background: #ffffff;
+      border: 1px solid #d8dde6;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+    .info-panel h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      color: #1e293b;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0ecff;
+      color: #1d4ed8;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .flow-hit {
+      cursor: pointer;
+    }
+    .flow-line {
+      stroke: #475569;
+      stroke-width: 2.2;
+      fill: none;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+    .flow-hit:hover .flow-line,
+    .active-flow .flow-line {
+      stroke: #2563eb;
+      stroke-width: 3.5;
+      stroke-dasharray: 7 5;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .active-flow .flow-label {
+      fill: #1d4ed8;
+      font-weight: 700;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .node-box {
+      fill: #f1f3f5;
+      stroke: #334155;
+      stroke-width: 1.5;
+    }
+    .step-box {
+      fill: #ffffff;
+      stroke: #334155;
+      stroke-width: 1.2;
+      cursor: pointer;
+      transition: fill 0.2s, stroke 0.2s;
+    }
+    .step-hit:hover .step-box,
+    .step-active .step-box {
+      fill: #eff6ff;
+      stroke: #2563eb;
+      stroke-width: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas-box">
+    <svg id="diagram" width="660" height="835" viewBox="0 0 660 835">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+        </marker>
+        <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+        </marker>
+      </defs>
+
+      <!-- 1. Chercheur humain -->
+      <rect class="node-box" x="20" y="15" width="620" height="105" />
+      <text x="330" y="38" text-anchor="middle" font-weight="700" font-size="13">CHERCHEUR HUMAIN (Human-in-the-loop)</text>
+      <text x="36" y="62" font-size="12">• Définit l'objectif et les contraintes en langage naturel</text>
+      <text x="36" y="84" font-size="12">• Oriente l'exploration, ajoute ses propres idées et valide en labo</text>
+
+      <!-- Flèches (1) et (6) -->
+      <g class="flow-hit" data-id="f1">
+        <line class="flow-line" x1="315" y1="120" x2="315" y2="172" marker-end="url(#arrow)" />
+        <text class="flow-label" x="305" y="150" text-anchor="end" font-size="12">(1) Objectif &amp; Contraintes</text>
+        <rect x="285" y="120" width="45" height="52" fill="transparent" />
+      </g>
+      <g class="flow-hit" data-id="f6">
+        <line class="flow-line" x1="345" y1="172" x2="345" y2="120" marker-end="url(#arrow)" />
+        <text class="flow-label" x="356" y="150" font-size="12">(6) Synthèse &amp; Hypothèses classées</text>
+        <rect x="330" y="120" width="45" height="52" fill="transparent" />
+      </g>
+
+      <!-- 2. Agent superviseur -->
+      <rect class="node-box" x="20" y="175" width="620" height="105" />
+      <text x="330" y="198" text-anchor="middle" font-weight="700" font-size="13">AGENT SUPERVISEUR (Orchestrateur)</text>
+      <text x="36" y="222" font-size="12">• Traduit l'objectif en plan de recherche structuré</text>
+      <text x="36" y="244" font-size="12">• Gère la file d'attente asynchrone et alloue le calcul (Test-time)</text>
+
+      <!-- Flèches (2) et (5) -->
+      <g class="flow-hit" data-id="f2">
+        <line class="flow-line" x1="315" y1="280" x2="315" y2="332" marker-end="url(#arrow)" />
+        <text class="flow-label" x="305" y="310" text-anchor="end" font-size="12">(2) Attribution des tâches</text>
+        <rect x="285" y="280" width="45" height="52" fill="transparent" />
+      </g>
+      <g class="flow-hit" data-id="f5">
+        <line class="flow-line" x1="345" y1="332" x2="345" y2="280" marker-end="url(#arrow)" />
+        <text class="flow-label" x="356" y="310" font-size="12">(5) Mise à jour de l'état</text>
+        <rect x="330" y="280" width="45" height="52" fill="transparent" />
+      </g>
+
+      <!-- 3. Boucle de travail -->
+      <rect class="node-box" x="20" y="335" width="620" height="345" />
+      <text x="330" y="358" text-anchor="middle" font-weight="700" font-size="13">BOUCLE DE TRAVAIL DES AGENTS SPÉCIALISÉS</text>
+
+      <!-- Conteneur dynamique des étapes et des flèches internes -->
+      <g id="steps-container"></g>
+
+      <!-- Flèche de rétroaction : 6. MÉTA-EXAMEN -> 1. GÉNÉRATION -->
+      <g class="flow-hit" data-id="loop_back">
+        <path class="flow-line" d="M 72 634 L 40 634 L 40 395 L 68 395" marker-end="url(#arrow)" />
+        <text class="flow-label" x="34" y="515" text-anchor="middle" font-size="11" transform="rotate(-90 34 515)">
+          Rétroaction (Cycle suivant)
+        </text>
+        <!-- Zone élargie pour faciliter le clic -->
+        <path d="M 72 634 L 40 634 L 40 395 L 68 395" stroke="transparent" stroke-width="18" fill="none" />
+      </g>
+
+      <!-- Flèches (3) et (4) vers Mémoire & Outils -->
+      <g class="flow-hit" data-id="f3">
+        <line class="flow-line" x1="315" y1="680" x2="315" y2="722" marker-end="url(#arrow)" />
+        <rect x="295" y="680" width="40" height="42" fill="transparent" />
+      </g>
+      <g class="flow-hit" data-id="f4">
+        <line class="flow-line" x1="345" y1="722" x2="345" y2="680" marker-end="url(#arrow)" />
+        <rect x="330" y="680" width="40" height="42" fill="transparent" />
+      </g>
+
+      <!-- 4. Mémoire & Outils -->
+      <rect class="node-box" x="20" y="725" width="620" height="90" />
+      <text x="330" y="748" text-anchor="middle" font-weight="700" font-size="13">MÉMOIRE CONTEXTUELLE PERSISTANTE &amp; OUTILS</text>
+      <text x="36" y="772" font-size="12">• Base partagée (hypothèses, critiques, scores Elo)</text>
+      <text x="36" y="794" font-size="12">• Outils externes : Recherche Web, PubMed, AlphaFold, UniProt, ChEMBL</text>
+    </svg>
+  </div>
+
+  <div class="info-panel">
+    <div id="badge" class="badge">Flux interactif</div>
+    <h2 id="title">Cliquez sur une flèche ou une étape</h2>
+    <p id="desc" style="color:#475569; font-size:0.95rem; line-height:1.5;">
+      Sélectionnez un flux externe, une flèche interne de la boucle (1 → 6), le retour (6 → 1) ou une étape pour afficher son rôle.
+    </p>
+  </div>
+
+  <script>
+    const details = {
+      f1: {
+        badge: "Flux (1)",
+        title: "Objectif & Contraintes",
+        desc: "Le chercheur humain formule le problème scientifique, les critères d'évaluation et les contraintes expérimentales en langage naturel."
+      },
+      f2: {
+        badge: "Flux (2)",
+        title: "Attribution des tâches",
+        desc: "L'orchestrateur répartit les sous-tâches de génération, critique, tournoi et synthèse selon le budget de calcul disponible."
+      },
+      f3: {
+        badge: "Flux (3) — Lecture / Requêtes",
+        title: "Consultation de la mémoire et des outils",
+        desc: "Les agents spécialisés interrogent la base partagée et les sources externes (Web, PubMed, AlphaFold, UniProt, ChEMBL)."
+      },
+      f4: {
+        badge: "Flux (4) — Écriture / Mise à jour",
+        title: "Enregistrement des résultats",
+        desc: "Les nouvelles hypothèses, critiques, résultats de tournois et scores Elo sont persistés dans la mémoire partagée."
+      },
+      f5: {
+        badge: "Flux (5)",
+        title: "Mise à jour de l'état",
+        desc: "L'orchestrateur reçoit l'avancement des agents spécialisés pour ajuster la file d'attente et la prochaine itération."
+      },
+      f6: {
+        badge: "Flux (6)",
+        title: "Synthèse & Hypothèses classées",
+        desc: "Les meilleures hypothèses consolidées et classées sont restituées au chercheur pour revue et validation au laboratoire."
+      },
+      s1: { badge: "Étape 1", title: "1. GÉNÉRATION", desc: "Explore la littérature et crée des hypothèses candidates." },
+      s2: { badge: "Étape 2", title: "2. RÉFLEXION", desc: "Critique la rigueur : exactitude, nouveauté et sécurité." },
+      s3: { badge: "Étape 3", title: "3. CLASSEMENT", desc: "Compare les hypothèses via des tournois par paires (débats simulés et score Elo)." },
+      s4: { badge: "Étape 4", title: "4. ÉVOLUTION", desc: "Raffine, combine et simplifie les hypothèses les mieux classées." },
+      s5: { badge: "Étape 5", title: "5. PROXIMITÉ", desc: "Regroupe les idées similaires pour éviter la redondance (déduplication)." },
+      s6: { badge: "Étape 6", title: "6. MÉTA-EXAMEN", desc: "Synthétise les tendances globales et oriente le cycle suivant." },
+      loop_1_2: {
+        badge: "Transition 1 → 2",
+        title: "Hypothèses brutes vers Critique",
+        desc: "Les hypothèses nouvellement générées sont transmises à l'agent de réflexion pour vérifier leur cohérence scientifique et leur innocuité."
+      },
+      loop_2_3: {
+        badge: "Transition 2 → 3",
+        title: "Hypothèses filtrées vers Tournoi",
+        desc: "Les propositions validées entrent en compétition par paires afin d'établir une hiérarchie objective via le score Elo."
+      },
+      loop_3_4: {
+        badge: "Transition 3 → 4",
+        title: "Meilleures hypothèses vers Évolution",
+        desc: "Les hypothèses en tête du classement Elo sont sélectionnées pour être fusionnées, simplifiées ou approfondies."
+      },
+      loop_4_5: {
+        badge: "Transition 4 → 5",
+        title: "Variantes raffinées vers Proximité",
+        desc: "Les nouvelles variantes évoluées sont comparées sémantiquement pour regrouper les doublons et préserver la diversité."
+      },
+      loop_5_6: {
+        badge: "Transition 5 → 6",
+        title: "Clusters d'idées vers Méta-examen",
+        desc: "Les familles d'hypothèses dédupliquées sont analysées globalement pour dégager les axes prometteurs et les lacunes."
+      },
+      loop_back: {
+        badge: "Rétroaction 6 → 1",
+        title: "Boucle de rétroaction (Méta-examen → Génération)",
+        desc: "Les recommandations et pistes prioritaires issues du méta-examen réorientent l'agent de génération pour produire un nouveau cycle d'hypothèses plus ciblées."
+      }
+    };
+
+    const steps = [
+      ["1. GÉNÉRATION", "—> Explore la littérature et crée des hypothèses"],
+      ["2. RÉFLEXION", "—> Critique (exactitude, nouveauté, sécurité)"],
+      ["3. CLASSEMENT", "—> Tournoi par paires (débats simulés & score Elo)"],
+      ["4. ÉVOLUTION", "—> Raffine, combine et simplifie les meilleures"],
+      ["5. PROXIMITÉ", "—> Regroupe les idées similaires (déduplication)"],
+      ["6. MÉTA-EXAMEN", "—> Synthétise les tendances et oriente le cycle"]
+    ];
+
+    const container = document.getElementById("steps-container");
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    steps.forEach(([label, caption], idx) => {
+      const y = 382 + idx * 48;
+
+      // Bloc cliquable de l'étape
+      const gStep = document.createElementNS(svgNS, "g");
+      gStep.setAttribute("class", "step-hit");
+      gStep.setAttribute("data-id", `s${idx + 1}`);
+
+      const rect = document.createElementNS(svgNS, "rect");
+      rect.setAttribute("class", "step-box");
+      rect.setAttribute("x", "72");
+      rect.setAttribute("y", y);
+      rect.setAttribute("width", "150");
+      rect.setAttribute("height", "26");
+      rect.setAttribute("rx", "4");
+
+      const text = document.createElementNS(svgNS, "text");
+      text.setAttribute("x", "147");
+      text.setAttribute("y", y + 17);
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("font-size", "11");
+      text.setAttribute("font-weight", "600");
+      text.textContent = label;
+
+      const cap = document.createElementNS(svgNS, "text");
+      cap.setAttribute("x", "232");
+      cap.setAttribute("y", y + 17);
+      cap.setAttribute("font-size", "12");
+      cap.textContent = caption;
+
+      gStep.appendChild(rect);
+      gStep.appendChild(text);
+      gStep.appendChild(cap);
+      container.appendChild(gStep);
+
+      // Flèche interactive entre l'étape idx et idx + 1
+      if (idx < steps.length - 1) {
+        const gArrow = document.createElementNS(svgNS, "g");
+        gArrow.setAttribute("class", "flow-hit");
+        gArrow.setAttribute("data-id", `loop_${idx + 1}_${idx + 2}`);
+
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("class", "flow-line");
+        line.setAttribute("x1", "147");
+        line.setAttribute("y1", y + 26);
+        line.setAttribute("x2", "147");
+        line.setAttribute("y2", y + 46);
+        line.setAttribute("marker-end", "url(#arrow)");
+
+        // Zone de clic élargie autour de la petite flèche verticale
+        const hitArea = document.createElementNS(svgNS, "rect");
+        hitArea.setAttribute("x", "132");
+        hitArea.setAttribute("y", y + 26);
+        hitArea.setAttribute("width", "30");
+        hitArea.setAttribute("height", "22");
+        hitArea.setAttribute("fill", "transparent");
+
+        gArrow.appendChild(line);
+        gArrow.appendChild(hitArea);
+        container.appendChild(gArrow);
+      }
+    });
+
+    function selectItem(id, el) {
+      document.querySelectorAll(".active-flow").forEach(n => n.classList.remove("active-flow"));
+      document.querySelectorAll(".step-active").forEach(n => n.classList.remove("step-active"));
+
+      if (el.classList.contains("flow-hit")) {
+        el.classList.add("active-flow");
+        const line = el.querySelector(".flow-line");
+        if (line) line.setAttribute("marker-end", "url(#arrow-active)");
+      } else {
+        el.classList.add("step-active");
+      }
+
+      document.querySelectorAll(".flow-hit:not(.active-flow) .flow-line").forEach(l => {
+        l.setAttribute("marker-end", "url(#arrow)");
+      });
+
+      const info = details[id];
+      if (info) {
+        document.getElementById("badge").textContent = info.badge;
+        document.getElementById("title").textContent = info.title;
+        document.getElementById("desc").textContent = info.desc;
+      }
+    }
+
+    document.querySelectorAll(".flow-hit, .step-hit").forEach(el => {
+      el.addEventListener("click", () => selectItem(el.dataset.id, el));
+    });
+  </script>
+</body>
+</html>
